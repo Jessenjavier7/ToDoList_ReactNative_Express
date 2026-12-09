@@ -11,6 +11,11 @@ import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
 import Todo from "@/types/todo";
 
+import { useFocusEffect } from "expo-router";
+import { useCallback } from "react";
+
+import BaseEndpoint from "@/utils/api";
+
 export default function HomeScreen() {
   const [email, setEmail] = useState("");
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -43,42 +48,41 @@ export default function HomeScreen() {
   }, []);
 
   // Get Todos
-  useEffect(() => {
-    const getTodos = async () => {
-      try {
-        const token = await SecureStore.getItemAsync("accessToken");
+  // Get Todos whenever Home Screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      const getTodos = async () => {
+        try {
+          const token = await SecureStore.getItemAsync("accessToken");
 
-        if (!token) {
-          console.error("Failed retrieving Token");
-          return;
-        }
+          if (!token) {
+            console.error("Failed retrieving Token");
+            router.replace("/login");
+            return;
+          }
 
-        const getTodosResponse = await fetch(
-          "http://192.168.18.23:3000/api/todos/",
-          {
+          const getTodosResponse = await fetch(`${BaseEndpoint}/api/todos/`, {
             method: "GET",
             headers: {
               Authorization: "Bearer " + token,
             },
-          },
-        );
+          });
 
-        if (!getTodosResponse.ok) {
-          throw new Error("Failed fetching todos");
+          if (!getTodosResponse.ok) {
+            throw new Error("Failed fetching todos");
+          }
+
+          const data = await getTodosResponse.json();
+
+          setTodos(data.data);
+        } catch (error) {
+          console.error("Get Todos Error:", error);
         }
+      };
 
-        const data = await getTodosResponse.json();
-
-        console.log(data.data);
-
-        setTodos(data.data);
-      } catch (error) {
-        console.error("Get Todos Error:", error);
-      }
-    };
-
-    getTodos();
-  }, [todos]);
+      getTodos();
+    }, []),
+  );
 
   //Delete Todo
 
@@ -89,7 +93,7 @@ export default function HomeScreen() {
       return;
     }
 
-    await fetch(`http://192.168.18.23:3000/api/todos/${id}`, {
+    await fetch(`${BaseEndpoint}/api/todos/${id}`, {
       method: "DELETE",
       headers: {
         Authorization: "Bearer " + token,

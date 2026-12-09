@@ -3,6 +3,8 @@ import { Link, router } from "expo-router";
 import { useState } from "react";
 import * as SecureStore from "expo-secure-store";
 
+import BaseEndpoint from "@/utils/api";
+
 export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -10,16 +12,13 @@ export default function LoginScreen() {
   const handleLogin = async () => {
     console.log("Logging in with : ", email, password);
 
-    const loginResponse = await fetch(
-      "http://192.168.18.23:3000/api/auth/login",
-      {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-        headers: {
-          "Content-Type": "application/json",
-        },
+    const loginResponse = await fetch(BaseEndpoint + "/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+    });
 
     if (!loginResponse.ok) {
       console.error("Login Failed!");

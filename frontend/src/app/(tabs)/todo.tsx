@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import BaseEndpoint from "@/utils/api";
 
 export default function TodoScreen() {
   const [title, setTitle] = useState("");
@@ -67,8 +68,8 @@ export default function TodoScreen() {
 
       // Determine API endpoint and HTTP method
       const url = isEditMode
-        ? `http://192.168.18.23:3000/api/todos/${id}`
-        : "http://192.168.18.23:3000/api/todos";
+        ? `${BaseEndpoint}/api/todos/${id}`
+        : `${BaseEndpoint}/api/todos`;
 
       const method = isEditMode ? "PUT" : "POST";
 
